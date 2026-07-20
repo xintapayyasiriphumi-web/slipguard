@@ -16,7 +16,6 @@ header{padding:20px 0 16px;display:flex;align-items:center;justify-content:space
 .brand-name{font-size:1.15rem;font-weight:700;letter-spacing:-.4px}
 .brand-name span{color:var(--v3)}
 .chip{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:1.2px;background:rgba(107,56,255,.12);border:1px solid var(--e2);color:var(--v3);padding:3px 10px;border-radius:999px}
-/* HERO */
 .hero{padding:24px 0 18px;text-align:center}
 .hero h1{font-size:clamp(1.5rem,2.8vw,2.2rem);font-weight:700;letter-spacing:-.5px;line-height:1.12}
 .hero h1 em{font-style:normal;color:var(--v3)}
@@ -24,18 +23,28 @@ header{padding:20px 0 16px;display:flex;align-items:center;justify-content:space
 .tag-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .tag{font-size:.68rem;font-weight:600;padding:3px 11px;border-radius:999px;border:1px solid var(--e);background:var(--surf);color:var(--mist)}
 .tag.hi{background:rgba(107,56,255,.15);border-color:var(--e2);color:var(--v3)}
-/* OVERLAY BAR */
-.ov-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surf);border:1px solid var(--e);border-radius:var(--r);padding:11px 16px;margin-bottom:14px}
+
+/* OVERLAY SECTION */
+.ov-section{margin-bottom:14px}
+.ov-toggle{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surf);border:1px solid var(--e);border-radius:var(--r);cursor:pointer;font-size:.8rem;font-weight:600;color:var(--mist);transition:.15s;user-select:none}
+.ov-toggle:hover{color:var(--snow);border-color:var(--e2)}
+.ov-toggle-arrow{margin-left:auto;font-size:.7rem;transition:transform .2s}
+.ov-toggle-arrow.open{transform:rotate(180deg)}
+.ov-body{display:none;background:var(--surf);border:1px solid var(--e);border-top:none;border-radius:0 0 var(--r) var(--r);padding:12px 16px}
+.ov-body.open{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ov-lbl{font-size:.72rem;font-weight:700;color:var(--mist);letter-spacing:.5px;white-space:nowrap}
 .ov-thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;border:1px solid var(--e2);background:var(--surf2);flex-shrink:0}
 .cfg-in{flex:1;min-width:140px;background:var(--surf2);border:1px solid var(--e);color:var(--snow);border-radius:7px;padding:7px 11px;font-size:.78rem;font-family:'DM Mono',monospace;outline:none;transition:.18s}
 .cfg-in:focus{border-color:var(--e2);box-shadow:0 0 0 3px rgba(107,56,255,.12)}
+
+/* BUTTONS */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:none;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif;font-size:.8rem;font-weight:600;transition:all .18s}
 .bv{background:var(--v);color:#fff}.bv:hover{background:var(--v2);box-shadow:0 0 14px var(--glow)}
 .bg{background:linear-gradient(135deg,#059669,var(--jade));color:#fff}.bg:hover{box-shadow:0 0 12px rgba(16,185,129,.4)}
 .bo{background:var(--surf2);color:var(--mist);border:1px solid var(--e)}.bo:hover{color:var(--snow);border-color:var(--e2)}
 .btn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
 label.btn{cursor:pointer}
+
 /* DROP */
 #drop{border:2px dashed var(--e2);border-radius:16px;padding:44px 40px;text-align:center;cursor:pointer;background:var(--bg2);position:relative;overflow:hidden;transition:all .22s;margin-bottom:20px}
 #drop::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(107,56,255,.05),transparent 65%)}
@@ -47,17 +56,31 @@ label.btn{cursor:pointer}
 .btn-br{display:inline-flex;align-items:center;gap:7px;margin-top:14px;background:linear-gradient(135deg,var(--v),var(--v2));color:#fff;border:none;border-radius:999px;padding:9px 24px;font-size:.85rem;font-weight:700;font-family:'IBM Plex Sans Thai',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 4px 18px rgba(107,56,255,.36)}
 .btn-br:hover{transform:translateY(-1px)}
 #file-in{display:none}
+
 /* BATCH TOOLBAR */
-#batch-toolbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surf);border:1px solid var(--e);border-radius:var(--r);padding:11px 16px;margin-bottom:14px}
-#batch-toolbar.show{display:flex}
+#batch-toolbar{display:none;background:var(--surf);border:1px solid var(--e);border-radius:var(--r);padding:11px 16px;margin-bottom:14px}
+#batch-toolbar.show{display:block}
+.toolbar-row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar-row2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--e)}
 .batch-count{font-size:.8rem;color:var(--v3);font-weight:700;font-family:'DM Mono',monospace}
+
+/* FEATURE TOGGLES */
+.feat-toggle{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;color:var(--mist);cursor:pointer;padding:4px 8px;border-radius:6px;border:1px solid transparent;transition:.15s;user-select:none}
+.feat-toggle:hover{background:var(--surf2);color:var(--snow)}
+.feat-toggle input[type=checkbox]{accent-color:var(--v2);width:14px;height:14px}
+.feat-toggle.active{color:var(--v3)}
+
+/* BLUR SLIDER */
+.blur-ctrl{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--mist)}
+.blur-ctrl label{white-space:nowrap}
+.blur-slider{-webkit-appearance:none;appearance:none;width:90px;height:4px;background:var(--fog);border-radius:2px;outline:none;cursor:pointer}
+.blur-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--v2);cursor:pointer}
+.blur-val{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--v3);min-width:24px}
+
 /* SLIP GRID */
 #slip-grid{display:none;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 #slip-grid.show{display:flex}
-.slip-thumb{
-  width:90px;flex-shrink:0;background:var(--surf2);border:2px solid var(--e);border-radius:10px;
-  overflow:hidden;cursor:pointer;transition:all .18s;position:relative;
-}
+.slip-thumb{width:90px;flex-shrink:0;background:var(--surf2);border:2px solid var(--e);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .18s;position:relative}
 .slip-thumb:hover{border-color:var(--e2)}
 .slip-thumb.active{border-color:var(--v2);box-shadow:0 0 12px var(--glow)}
 .slip-thumb img{width:100%;height:110px;object-fit:cover;display:block}
@@ -71,6 +94,7 @@ label.btn{cursor:pointer}
 .thumb-bank-sel{width:100%;background:var(--surf);border:1px solid var(--e);color:var(--snow);border-radius:5px;padding:3px 4px;font-size:.64rem;font-family:'IBM Plex Sans Thai',sans-serif;cursor:pointer;outline:none;margin-top:4px;display:block}
 .thumb-bank-sel:focus{border-color:var(--e2)}
 .slip-conf{font-size:.6rem;color:var(--mist);font-family:'DM Mono',monospace;text-align:right;margin-top:2px}
+
 /* EDITOR */
 #editor-area{display:none;margin-bottom:20px}
 #editor-area.show{display:block}
@@ -87,14 +111,15 @@ label.btn{cursor:pointer}
 .eph-hint{font-size:.66rem;color:var(--v3);font-family:'DM Mono',monospace}
 .ecw{display:flex;align-items:center;justify-content:center;padding:10px}
 .ecw canvas{max-width:100%;max-height:500px;border-radius:6px;display:block}
-/* canvas-wrap for drag */
 .cwrap{position:relative;display:inline-block;line-height:0;max-width:100%}
 .cwrap canvas{max-width:100%;max-height:500px;border-radius:6px;display:block}
+
 /* DRAG BOXES */
 .drag-box{position:absolute;border:2px solid;border-radius:4px;cursor:move;user-select:none;touch-action:none}
 .drag-box.sender{border-color:var(--amber);background:rgba(245,158,11,.07)}
 .drag-box.qr-box{border-color:#60a5fa;background:rgba(96,165,250,.07)}
 .drag-box.ref-box{border-color:var(--red);background:rgba(248,113,113,.07)}
+.drag-box.hidden-box{display:none}
 .drag-label{position:absolute;top:-20px;left:0;font-size:.62rem;font-weight:700;font-family:'DM Mono',monospace;padding:1px 6px;border-radius:3px;white-space:nowrap;pointer-events:none}
 .sender .drag-label{background:var(--amber);color:#000}
 .qr-box .drag-label{background:#60a5fa;color:#000}
@@ -107,24 +132,54 @@ label.btn{cursor:pointer}
 .sender .rh{background:var(--amber)}
 .qr-box .rh{background:#60a5fa}
 .ref-box .rh{background:var(--red)}
-/* HINT */
-.hint-bar{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:8px;margin-bottom:12px;font-size:.79rem;background:rgba(107,56,255,.08);border:1px solid var(--e2);color:var(--v3)}
+
+/* HINT BAR */
+.hint-bar{display:flex;align-items:flex-start;gap:8px;padding:9px 14px;border-radius:8px;margin-bottom:12px;font-size:.79rem;background:rgba(107,56,255,.08);border:1px solid var(--e2);color:var(--v3)}
+
 /* INFO ROW */
 .info-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .ic{background:var(--surf);border:1px solid var(--e);border-radius:8px;padding:9px 13px;display:flex;flex-direction:column;gap:3px}
 .il{font-size:.64rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mist)}
 .iv{font-family:'DM Mono',monospace;font-size:.82rem;color:var(--snow)}
 .iv.g{color:var(--jade)}.iv.p{color:var(--v3)}.iv.a{color:var(--amber)}.iv.r{color:var(--red)}
+
 /* ACTIONS */
 #actions-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:36px}
 #actions-bar.show{display:flex}
+
 /* PROGRESS */
 .prog-wrap{display:none;margin-top:10px;width:100%}
 .prog-wrap.show{display:block}
 .prog-bar{height:6px;background:var(--e2);border-radius:3px;overflow:hidden}
 .prog-fill{height:100%;background:linear-gradient(90deg,var(--v),var(--v2));border-radius:3px;transition:width .2s}
 .prog-label{font-size:.72rem;color:var(--mist);font-family:'DM Mono',monospace;margin-top:5px;text-align:center}
-@media(max-width:720px){.editor-canvases{flex-direction:column}.bc-banks{grid-template-columns:repeat(2,1fr)}}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--e2);border-radius:10px;padding:11px 16px;font-size:.82rem;color:var(--snow);box-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:auto;animation:toast-in .25s ease;max-width:320px}
+.toast.success{border-color:var(--jade)}
+.toast.error{border-color:var(--red)}
+@keyframes toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toast-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(10px)}}
+.toast.hiding{animation:toast-out .2s ease forwards}
+
+/* SHORTCUTS POPUP */
+#shortcuts-popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9998;align-items:center;justify-content:center}
+#shortcuts-popup.open{display:flex}
+.sc-box{background:var(--surf);border:1px solid var(--e2);border-radius:16px;padding:24px 28px;min-width:300px;max-width:420px}
+.sc-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.sc-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--e);font-size:.82rem}
+.sc-row:last-child{border-bottom:none}
+.sc-key{font-family:'DM Mono',monospace;background:var(--surf2);border:1px solid var(--e2);color:var(--v3);border-radius:5px;padding:2px 10px;font-size:.78rem}
+.sc-desc{color:var(--mist)}
+
+@media(max-width:720px){
+  .editor-canvases{flex-direction:column}
+  #slip-grid{gap:8px}
+  .slip-thumb{width:80px}
+  .toolbar-row2{gap:8px}
+  .feat-toggle{font-size:.72rem}
+}
 .fi{animation:fi .3s ease forwards}
 @keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 </style>
@@ -137,12 +192,15 @@ label.btn{cursor:pointer}
     <div class="gem">🛡️</div>
     <div class="brand-name">Slip<span>Shield</span></div>
   </div>
-  <span class="chip">BATCH · DRAG · AUTO DETECT · NO OCR</span>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="chip">BATCH · DRAG · AUTO DETECT</span>
+    <button class="btn bo" id="shortcuts-btn" title="Keyboard Shortcuts (?)" style="padding:5px 10px;font-size:.75rem">⌨ Shortcuts</button>
+  </div>
 </header>
 
 <section class="hero">
   <h1>เบลอชื่อ<em>ผู้โอน</em> — Batch Mode</h1>
-  <p>อัปโหลดหลายรูปพร้อมกัน · Auto detect ธนาคาร → เปลี่ยนได้ที่ thumbnail · ลากปรับ Blur &amp; QR &amp; เลขรายการ · Download ZIP</p>
+  <p>อัปโหลดหลายรูปพร้อมกัน · Auto detect ธนาคาร · ลากปรับ Blur &amp; QR · Download ZIP ได้ทันที</p>
   <div class="tag-row">
     <span class="tag hi">🟩 KBank</span><span class="tag hi">🟣 SCB</span><span class="tag hi">🔴 TrueMoney</span>
     <span class="tag hi">🔵 Krungthai</span><span class="tag hi">🟡 Krungsri</span><span class="tag hi">🟪 KKP</span>
@@ -150,20 +208,27 @@ label.btn{cursor:pointer}
   </div>
 </section>
 
-<!-- OVERLAY IMAGE -->
-<div class="ov-bar">
-  <span class="ov-lbl">LOGO OVERLAY</span>
-  <img id="ov-thumb" class="ov-thumb" src="" alt="">
-  <input id="ov-url" class="cfg-in" type="text" placeholder="Paste image URL…">
-  <label class="btn bo">📁 File <input type="file" id="ov-file" accept="image/*" style="display:none"></label>
-  <button class="btn bv" id="ov-apply">Apply</button>
+<!-- OVERLAY IMAGE (collapsible) -->
+<div class="ov-section">
+  <div class="ov-toggle" id="ov-toggle">
+    <span>🖼 Logo Overlay (QR)</span>
+    <span style="font-size:.72rem;color:var(--v3);font-family:'DM Mono',monospace" id="ov-status">โหลดอยู่…</span>
+    <span class="ov-toggle-arrow" id="ov-arrow">▼</span>
+  </div>
+  <div class="ov-body" id="ov-body">
+    <span class="ov-lbl">ภาพโลโก้</span>
+    <img id="ov-thumb" class="ov-thumb" src="" alt="">
+    <input id="ov-url" class="cfg-in" type="text" placeholder="วาง URL รูปภาพ…">
+    <label class="btn bo">📁 จากไฟล์ <input type="file" id="ov-file" accept="image/*" style="display:none"></label>
+    <button class="btn bv" id="ov-apply">Apply</button>
+  </div>
 </div>
 
 <!-- DROP ZONE -->
 <div id="drop">
   <div class="di">🧾</div>
-  <div class="dh">วางหลายรูปพร้อมกันได้เลย</div>
-  <div class="ds">Auto detect ธนาคาร → เปลี่ยนได้ที่ thumbnail → ลากปรับ Blur &amp; QR &amp; เลขรายการ → Download ZIP</div>
+  <div class="dh">วางสลิปที่นี่ หรือกด "เลือกไฟล์"</div>
+  <div class="ds">รองรับหลายไฟล์พร้อมกัน · Auto detect ธนาคาร · Download ZIP ได้ทันที</div>
   <div class="fmts"><span class="fmt">JPG</span><span class="fmt">PNG</span><span class="fmt">WEBP</span></div>
   <button class="btn-br" id="browse-btn">📂 เลือกไฟล์ (หลายรูปได้)</button>
   <input type="file" id="file-in" accept="image/jpeg,image/png,image/webp" multiple>
@@ -171,16 +236,36 @@ label.btn{cursor:pointer}
 
 <!-- BATCH TOOLBAR -->
 <div id="batch-toolbar">
-  <span class="batch-count" id="batch-count">0 รูป</span>
-  <button class="btn bo" id="add-more-btn" style="font-size:.75rem">➕ เพิ่มรูป</button>
-  <input type="file" id="add-more-in" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
-  <div style="flex:1"></div>
-  <label style="display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mist);cursor:pointer">
-    <input type="checkbox" id="show-zones" style="accent-color:var(--v2)"> Show Zones
-  </label>
-  <button class="btn bo" id="reset-pos-btn">↺ Reset Position</button>
-  <button class="btn bg" id="dl-all-btn" disabled>⬇ Download All ZIP</button>
-  <button class="btn bo" id="clear-all-btn">✕ Clear All</button>
+  <div class="toolbar-row1">
+    <span class="batch-count" id="batch-count">0 รูป</span>
+    <button class="btn bo" id="add-more-btn" style="font-size:.75rem">➕ เพิ่มรูป</button>
+    <input type="file" id="add-more-in" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+    <div style="flex:1"></div>
+    <button class="btn bg" id="dl-all-btn">⬇ Download ZIP ทั้งหมด</button>
+    <button class="btn bo" id="clear-all-btn">✕ Clear All</button>
+  </div>
+  <div class="toolbar-row2">
+    <span style="font-size:.7rem;font-weight:700;color:var(--mist);letter-spacing:.4px">ฟีเจอร์:</span>
+    <label class="feat-toggle active" id="tgl-sender">
+      <input type="checkbox" id="feat-blur-sender" checked> 🟧 เบลอชื่อ
+    </label>
+    <label class="feat-toggle active" id="tgl-ref">
+      <input type="checkbox" id="feat-blur-ref" checked> 🟥 เบลอเลขรายการ
+    </label>
+    <label class="feat-toggle active" id="tgl-qr">
+      <input type="checkbox" id="feat-qr" checked> 🟦 QR Overlay
+    </label>
+    <div class="blur-ctrl">
+      <label for="blur-slider">Blur:</label>
+      <input type="range" id="blur-slider" class="blur-slider" min="5" max="50" value="28">
+      <span class="blur-val" id="blur-val">28</span>
+    </div>
+    <div style="flex:1"></div>
+    <label style="display:inline-flex;align-items:center;gap:5px;font-size:.76rem;color:var(--mist);cursor:pointer">
+      <input type="checkbox" id="show-zones" style="accent-color:var(--v2)"> Show Zones
+    </label>
+    <button class="btn bo" id="reset-pos-btn" style="font-size:.73rem">↺ Reset</button>
+  </div>
 </div>
 
 <!-- SLIP GRID (thumbnails) -->
@@ -199,7 +284,7 @@ label.btn{cursor:pointer}
       <span id="editor-slip-no">รูป 1</span>
       <span style="color:var(--mist);font-weight:400;font-size:.78rem">/ <span id="editor-slip-total">1</span></span>
     </div>
-    <div style="font-size:.75rem;color:var(--mist)">เปลี่ยนธนาคาร:</div>
+    <div style="font-size:.75rem;color:var(--mist)">ธนาคาร:</div>
     <div class="editor-bank-row" id="editor-banks">
       <button class="eb-btn" data-bank="kbank">🟩 KBank</button>
       <button class="eb-btn" data-bank="scb">🟣 SCB</button>
@@ -218,7 +303,10 @@ label.btn{cursor:pointer}
       <strong style="color:var(--amber)">กรอบส้ม</strong> = เบลอชื่อผู้โอน ·
       <strong style="color:#60a5fa">กรอบน้ำเงิน</strong> = QR Overlay ·
       <strong style="color:var(--red)">กรอบแดง</strong> = เบลอเลขที่รายการ ·
-      ดึงมุมเพื่อ resize · <kbd style="background:var(--surf2);border:1px solid var(--e);border-radius:3px;padding:0 5px;font-size:.73rem">R</kbd> = reset รูปนี้
+      ลากหรือดึงมุมเพื่อปรับ ·
+      <kbd style="background:var(--surf2);border:1px solid var(--e);border-radius:3px;padding:0 5px;font-size:.73rem">R</kbd> reset ·
+      <kbd style="background:var(--surf2);border:1px solid var(--e);border-radius:3px;padding:0 5px;font-size:.73rem">← →</kbd> เปลี่ยนสลิป ·
+      <kbd style="background:var(--surf2);border:1px solid var(--e);border-radius:3px;padding:0 5px;font-size:.73rem">?</kbd> shortcuts
     </span>
   </div>
 
@@ -227,26 +315,25 @@ label.btn{cursor:pointer}
     <div class="ic"><span class="il">Size</span><span class="iv" id="inf-sz">—</span></div>
     <div class="ic"><span class="il">Bank</span><span class="iv p" id="inf-bank">—</span></div>
     <div class="ic"><span class="il">Confidence</span><span class="iv a" id="inf-conf">—</span></div>
-    <div class="ic"><span class="il">Sender (Blur)</span><span class="iv a" id="inf-snd">—</span></div>
-    <div class="ic"><span class="il">Ref No. (Blur)</span><span class="iv r" id="inf-ref">—</span></div>
-    <div class="ic"><span class="il">QR (Overlay)</span><span class="iv p" id="inf-qr">—</span></div>
+    <div class="ic"><span class="il">Sender</span><span class="iv a" id="inf-snd">—</span></div>
+    <div class="ic"><span class="il">Ref No.</span><span class="iv r" id="inf-ref">—</span></div>
+    <div class="ic"><span class="il">QR</span><span class="iv p" id="inf-qr">—</span></div>
     <div class="ic"><span class="il">Receiver</span><span class="iv g">SAFE ✓</span></div>
   </div>
 
   <div class="editor-canvases">
     <div class="epanel">
-      <div class="eph"><span class="ept"><span class="dot db"></span>ต้นฉบับ</span></div>
+      <div class="eph"><span class="ept">ต้นฉบับ</span></div>
       <div class="ecw"><canvas id="orig-c"></canvas></div>
     </div>
     <div class="epanel">
       <div class="eph">
-        <span class="ept"><span class="dot dp"></span>ประมวลผล</span>
+        <span class="ept">ประมวลผล</span>
         <span class="eph-hint">🖱️ ลากกรอบเพื่อปรับ</span>
       </div>
       <div class="ecw" id="proc-ecw">
         <div class="cwrap" id="cwrap">
           <canvas id="out-c"></canvas>
-          <!-- Sender blur box -->
           <div class="drag-box sender" id="box-sender">
             <span class="drag-label">🟧 Blur ชื่อ</span>
             <div class="rh rh-br" data-box="sender" data-corner="br"></div>
@@ -254,7 +341,6 @@ label.btn{cursor:pointer}
             <div class="rh rh-tr" data-box="sender" data-corner="tr"></div>
             <div class="rh rh-tl" data-box="sender" data-corner="tl"></div>
           </div>
-          <!-- QR overlay box -->
           <div class="drag-box qr-box" id="box-qr">
             <span class="drag-label">🟦 QR</span>
             <div class="rh rh-br" data-box="qr" data-corner="br"></div>
@@ -262,7 +348,6 @@ label.btn{cursor:pointer}
             <div class="rh rh-tr" data-box="qr" data-corner="tr"></div>
             <div class="rh rh-tl" data-box="qr" data-corner="tl"></div>
           </div>
-          <!-- Ref number blur box -->
           <div class="drag-box ref-box" id="box-ref">
             <span class="drag-label">🟥 Blur เลขรายการ</span>
             <div class="rh rh-br" data-box="ref" data-corner="br"></div>
@@ -279,49 +364,40 @@ label.btn{cursor:pointer}
 <!-- ACTIONS BAR -->
 <div id="actions-bar">
   <button class="btn bg" id="dl-single-btn">⬇ Download รูปนี้</button>
-  <button class="btn bg" id="dl-all-btn2" disabled>📦 Download ZIP ทั้งหมด</button>
+  <button class="btn bg" id="dl-all-btn2">📦 Download ZIP ทั้งหมด</button>
 </div>
 
 </div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- SHORTCUTS POPUP -->
+<div id="shortcuts-popup">
+  <div class="sc-box">
+    <div class="sc-title">
+      <span>⌨ Keyboard Shortcuts</span>
+      <button class="btn bo" id="shortcuts-close" style="padding:4px 10px;font-size:.75rem">✕ ปิด</button>
+    </div>
+    <div class="sc-row"><span class="sc-desc">เปลี่ยนไปสลิปถัดไป</span><span class="sc-key">→</span></div>
+    <div class="sc-row"><span class="sc-desc">เปลี่ยนไปสลิปก่อนหน้า</span><span class="sc-key">←</span></div>
+    <div class="sc-row"><span class="sc-desc">Reset ตำแหน่งกรอบ (รูปนี้)</span><span class="sc-key">R</span></div>
+    <div class="sc-row"><span class="sc-desc">Download รูปนี้</span><span class="sc-key">D</span></div>
+    <div class="sc-row"><span class="sc-desc">Download ZIP ทั้งหมด</span><span class="sc-key">Z</span></div>
+    <div class="sc-row"><span class="sc-desc">แสดง Shortcuts</span><span class="sc-key">?</span></div>
+    <div class="sc-row"><span class="sc-desc">ปิด popup</span><span class="sc-key">Esc</span></div>
+  </div>
+</div>
+
 <script>
 /* ══ LAYOUTS ══ */
 const LAYOUTS={
-  kbank:{
-    label:'KBank / K PLUS',icon:'🟩',
-    sender:{xP:.18,yP:.185,wP:.58,hP:.095},
-    qr:{xP:.68,yP:.635,wP:.26,hP:.26},
-    ref:{xP:.05,yP:.50,wP:.55,hP:.065}
-  },
-  scb:{
-    label:'SCB / SCB EASY',icon:'🟣',
-    sender:{xP:.20,yP:.335,wP:.58,hP:.095},
-    qr:{xP:.62,yP:.65,wP:.30,hP:.30},
-    ref:{xP:.05,yP:.53,wP:.55,hP:.065}
-  },
-  truemoney:{
-    label:'TrueMoney Wallet',icon:'🔴',
-    sender:{xP:.05,yP:.295,wP:.65,hP:.085},
-    qr:{xP:.68,yP:.555,wP:.26,hP:.26},
-    ref:{xP:.05,yP:.46,wP:.60,hP:.065}
-  },
-  krungthai:{
-    label:'Krungthai / KTB',icon:'🔵',
-    sender:{xP:.05,yP:.335,wP:.62,hP:.095},
-    qr:{xP:.68,yP:.135,wP:.26,hP:.26},
-    ref:{xP:.05,yP:.53,wP:.55,hP:.065}
-  },
-  krungsri:{
-    label:'Krungsri / BAY',icon:'🟡',
-    sender:{xP:.28,yP:.155,wP:.62,hP:.08},
-    qr:{xP:.65,yP:.385,wP:.28,hP:.28},
-    ref:{xP:.05,yP:.42,wP:.55,hP:.065}
-  },
-  kkp:{
-    label:'KKP Better',icon:'🟪',
-    sender:{xP:.13,yP:.415,wP:.70,hP:.095},
-    qr:{xP:.72,yP:.745,wP:.22,hP:.22},
-    ref:{xP:.05,yP:.55,wP:.55,hP:.065}
-  },
+  kbank:{label:'KBank / K PLUS',icon:'🟩',sender:{xP:.18,yP:.185,wP:.58,hP:.095},qr:{xP:.68,yP:.635,wP:.26,hP:.26},ref:{xP:.05,yP:.50,wP:.55,hP:.065}},
+  scb:{label:'SCB / SCB EASY',icon:'🟣',sender:{xP:.20,yP:.335,wP:.58,hP:.095},qr:{xP:.62,yP:.65,wP:.30,hP:.30},ref:{xP:.05,yP:.53,wP:.55,hP:.065}},
+  truemoney:{label:'TrueMoney Wallet',icon:'🔴',sender:{xP:.05,yP:.295,wP:.65,hP:.085},qr:{xP:.68,yP:.555,wP:.26,hP:.26},ref:{xP:.05,yP:.46,wP:.60,hP:.065}},
+  krungthai:{label:'Krungthai / KTB',icon:'🔵',sender:{xP:.05,yP:.335,wP:.62,hP:.095},qr:{xP:.68,yP:.135,wP:.26,hP:.26},ref:{xP:.05,yP:.53,wP:.55,hP:.065}},
+  krungsri:{label:'Krungsri / BAY',icon:'🟡',sender:{xP:.28,yP:.155,wP:.62,hP:.08},qr:{xP:.65,yP:.385,wP:.28,hP:.28},ref:{xP:.05,yP:.42,wP:.55,hP:.065}},
+  kkp:{label:'KKP Better',icon:'🟪',sender:{xP:.13,yP:.415,wP:.70,hP:.095},qr:{xP:.72,yP:.745,wP:.22,hP:.22},ref:{xP:.05,yP:.55,wP:.55,hP:.065}},
 };
 
 /* ══ STATE ══ */
@@ -330,6 +406,8 @@ let slips=[];
 let activeIdx=-1;
 let showZones=false;
 let dragState=null;
+let blurStrength=28;
+let features={blurSender:true,blurRef:true,qrOverlay:true};
 
 /* ══ ELEMENTS ══ */
 const drop=document.getElementById('drop'),fileIn=document.getElementById('file-in');
@@ -344,24 +422,96 @@ const editorArea=document.getElementById('editor-area');
 const batchToolbar=document.getElementById('batch-toolbar');
 const actionsBar=document.getElementById('actions-bar');
 
+/* ══ TOAST ══ */
+function showToast(msg,type='info',duration=2800){
+  const tc=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icon=type==='success'?'✅':type==='error'?'❌':'ℹ️';
+  t.innerHTML=`<span>${icon}</span><span>${msg}</span>`;
+  tc.appendChild(t);
+  setTimeout(()=>{t.classList.add('hiding');setTimeout(()=>t.remove(),220);},duration);
+}
+
+/* ══ SHORTCUTS POPUP ══ */
+const shortcutsPopup=document.getElementById('shortcuts-popup');
+document.getElementById('shortcuts-btn').addEventListener('click',()=>shortcutsPopup.classList.add('open'));
+document.getElementById('shortcuts-close').addEventListener('click',()=>shortcutsPopup.classList.remove('open'));
+shortcutsPopup.addEventListener('click',e=>{if(e.target===shortcutsPopup)shortcutsPopup.classList.remove('open');});
+
+/* ══ OVERLAY TOGGLE ══ */
+document.getElementById('ov-toggle').addEventListener('click',()=>{
+  const body=document.getElementById('ov-body');
+  const arrow=document.getElementById('ov-arrow');
+  const open=body.classList.toggle('open');
+  arrow.classList.toggle('open',open);
+});
+
 /* ══ OVERLAY ══ */
+function setOvStatus(msg){document.getElementById('ov-status').textContent=msg;}
 function makeFallback(){
   const fc=document.createElement('canvas');fc.width=fc.height=200;
   const fx=fc.getContext('2d');
   fx.fillStyle='#6b38ff';fx.beginPath();fx.arc(100,100,100,0,Math.PI*2);fx.fill();
   fx.fillStyle='#fff';fx.font='bold 72px sans-serif';fx.textAlign='center';fx.textBaseline='middle';fx.fillText('IX',100,105);
   const fi=new Image();fi.src=fc.toDataURL();
-  fi.onload=()=>{overlayImg=fi;document.getElementById('ov-thumb').src=fi.src;if(activeIdx>=0)renderActive();};
+  fi.onload=()=>{overlayImg=fi;document.getElementById('ov-thumb').src=fi.src;setOvStatus('Default (IX)');if(activeIdx>=0)renderActive();};
 }
-function loadOverlay(src){
+function loadOverlay(src,label){
   const img=new Image();img.crossOrigin='anonymous';
-  img.onload=()=>{overlayImg=img;document.getElementById('ov-thumb').src=img.src;if(activeIdx>=0)renderActive();};
-  img.onerror=makeFallback;img.src=src;
+  img.onload=()=>{overlayImg=img;document.getElementById('ov-thumb').src=img.src;setOvStatus(label||'โหลดแล้ว ✓');if(activeIdx>=0)renderActive();};
+  img.onerror=()=>{makeFallback();setOvStatus('โหลดไม่ได้ ใช้ Default');};
+  img.src=src;
 }
-(async()=>{try{const r=await fetch('/mnt/user-data/uploads/412.png');if(!r.ok)throw 0;const blob=await r.blob();const rd=new FileReader();rd.onload=e=>{loadOverlay(e.target.result);document.getElementById('ov-url').value='(INSIDEX logo)';};rd.readAsDataURL(blob);}catch{makeFallback();}})();
-document.getElementById('ov-apply').addEventListener('click',()=>{const v=document.getElementById('ov-url').value.trim();if(v&&!v.startsWith('('))loadOverlay(v);});
+(async()=>{
+  try{
+    const r=await fetch('/mnt/user-data/uploads/412.png');
+    if(!r.ok)throw 0;
+    const blob=await r.blob();
+    const rd=new FileReader();
+    rd.onload=e=>{loadOverlay(e.target.result,'INSIDEX Logo ✓');document.getElementById('ov-url').value='(INSIDEX logo)';};
+    rd.readAsDataURL(blob);
+  }catch{makeFallback();}
+})();
+document.getElementById('ov-apply').addEventListener('click',()=>{
+  const v=document.getElementById('ov-url').value.trim();
+  if(v&&!v.startsWith('('))loadOverlay(v,v.split('/').pop());
+});
 document.getElementById('ov-url').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('ov-apply').click();});
-document.getElementById('ov-file').addEventListener('change',()=>{const f=document.getElementById('ov-file').files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{loadOverlay(e.target.result);document.getElementById('ov-url').value=f.name;};rd.readAsDataURL(f);});
+document.getElementById('ov-file').addEventListener('change',()=>{
+  const f=document.getElementById('ov-file').files[0];
+  if(!f)return;
+  const rd=new FileReader();
+  rd.onload=e=>{loadOverlay(e.target.result,f.name);document.getElementById('ov-url').value=f.name;};
+  rd.readAsDataURL(f);
+});
+
+/* ══ FEATURE TOGGLES ══ */
+document.getElementById('feat-blur-sender').addEventListener('change',e=>{
+  features.blurSender=e.target.checked;
+  document.getElementById('tgl-sender').classList.toggle('active',e.target.checked);
+  boxSender.classList.toggle('hidden-box',!e.target.checked);
+  if(activeIdx>=0)renderActive();
+});
+document.getElementById('feat-blur-ref').addEventListener('change',e=>{
+  features.blurRef=e.target.checked;
+  document.getElementById('tgl-ref').classList.toggle('active',e.target.checked);
+  boxRef.classList.toggle('hidden-box',!e.target.checked);
+  if(activeIdx>=0)renderActive();
+});
+document.getElementById('feat-qr').addEventListener('change',e=>{
+  features.qrOverlay=e.target.checked;
+  document.getElementById('tgl-qr').classList.toggle('active',e.target.checked);
+  boxQR.classList.toggle('hidden-box',!e.target.checked);
+  if(activeIdx>=0)renderActive();
+});
+
+/* ══ BLUR SLIDER ══ */
+document.getElementById('blur-slider').addEventListener('input',e=>{
+  blurStrength=parseInt(e.target.value);
+  document.getElementById('blur-val').textContent=blurStrength;
+  if(activeIdx>=0)renderActive();
+});
 
 /* ══ DROP ══ */
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
@@ -382,7 +532,6 @@ function addFiles(files){
   slipGrid.classList.add('show');
   editorArea.classList.add('show');
   actionsBar.classList.add('show');
-
   arr.forEach(f=>{
     const slip={file:f,img:null,name:f.name,bank:null,autoBank:null,conf:0,senderRect:null,qrRect:null,refRect:null,done:false};
     slips.push(slip);
@@ -402,12 +551,13 @@ function loadSlipImage(slip,idx){
       tmp.width=img.naturalWidth;tmp.height=img.naturalHeight;
       tmp.getContext('2d').drawImage(img,0,0);
       const{bank,conf}=detectBank(tmp.getContext('2d'),img.naturalWidth,img.naturalHeight);
-      slip.autoBank=bank;slip.conf=conf;
-      slip.bank=bank;
+      slip.autoBank=bank;slip.conf=conf;slip.bank=bank;
       initSlipRects(slip);
+      slip.done=true;
       updateThumb(idx);
       updateBatchCount();
       updateGrid();
+      checkAllDone();
       if(activeIdx<0)setActive(idx);
     };
     img.src=e.target.result;
@@ -421,9 +571,7 @@ function initSlipRects(slip){
   slip.senderRect={x:Math.round(L.sender.xP*W),y:Math.round(L.sender.yP*H),w:Math.round(L.sender.wP*W),h:Math.round(L.sender.hP*H)};
   slip.qrRect={x:Math.round(L.qr.xP*W),y:Math.round(L.qr.yP*H),w:Math.round(L.qr.wP*W),h:Math.round(L.qr.hP*H)};
   slip.refRect={x:Math.round(L.ref.xP*W),y:Math.round(L.ref.yP*H),w:Math.round(L.ref.wP*W),h:Math.round(L.ref.hP*H)};
-  clampRect(slip.senderRect,W,H);
-  clampRect(slip.qrRect,W,H);
-  clampRect(slip.refRect,W,H);
+  clampRect(slip.senderRect,W,H);clampRect(slip.qrRect,W,H);clampRect(slip.refRect,W,H);
 }
 function clampRect(r,W,H){
   r.w=Math.max(10,r.w);r.h=Math.max(10,r.h);
@@ -451,13 +599,13 @@ function renderActive(){
   if(!slip||!slip.img||!slip.bank)return;
   const W=slip.img.naturalWidth,H=slip.img.naturalHeight;
   outX.clearRect(0,0,W,H);outX.drawImage(slip.img,0,0);
-  blurRect(outX,slip.senderRect.x,slip.senderRect.y,slip.senderRect.w,slip.senderRect.h,28);
-  blurRect(outX,slip.refRect.x,slip.refRect.y,slip.refRect.w,slip.refRect.h,28);
-  drawQROverlay(outX,slip.qrRect);
+  if(features.blurSender)blurRect(outX,slip.senderRect.x,slip.senderRect.y,slip.senderRect.w,slip.senderRect.h,blurStrength);
+  if(features.blurRef)blurRect(outX,slip.refRect.x,slip.refRect.y,slip.refRect.w,slip.refRect.h,blurStrength);
+  if(features.qrOverlay)drawQROverlay(outX,slip.qrRect);
   if(showZones){
-    outline(outX,slip.senderRect,'#f59e0b','SENDER');
-    outline(outX,slip.refRect,'#f87171','REF NO.');
-    outline(outX,slip.qrRect,'#60a5fa','QR');
+    if(features.blurSender)outline(outX,slip.senderRect,'#f59e0b','SENDER');
+    if(features.blurRef)outline(outX,slip.refRect,'#f87171','REF NO.');
+    if(features.qrOverlay)outline(outX,slip.qrRect,'#60a5fa','QR');
   }
   slip.done=true;
   updateInfoRow();
@@ -467,10 +615,8 @@ function renderActive(){
 }
 
 function checkAllDone(){
-  const doneCnt=slips.filter(s=>s.done).length;
-  const allDone=slips.length>0&&doneCnt===slips.length;
-  document.getElementById('dl-all-btn').disabled=!allDone;
-  document.getElementById('dl-all-btn2').disabled=!allDone;
+  document.getElementById('dl-all-btn').disabled=false;
+  document.getElementById('dl-all-btn2').disabled=false;
 }
 
 /* ══ GRID ══ */
@@ -499,7 +645,7 @@ function updateGrid(){
       e.stopPropagation();
       slips[i].bank=e.target.value;
       initSlipRects(slips[i]);
-      slips[i].done=false;
+      slips[i].done=true;
       updateThumb(i);
       if(activeIdx===i){renderActive();updateEditorBankButtons();}
     });
@@ -590,6 +736,9 @@ function updateDragBoxes(){
   posBox(boxSender,slip.senderRect,sx,sy);
   posBox(boxQR,slip.qrRect,sx,sy);
   posBox(boxRef,slip.refRect,sx,sy);
+  boxSender.classList.toggle('hidden-box',!features.blurSender);
+  boxQR.classList.toggle('hidden-box',!features.qrOverlay);
+  boxRef.classList.toggle('hidden-box',!features.blurRef);
 }
 function posBox(el,r,sx,sy){
   el.style.left=Math.round(r.x*sx)+'px';el.style.top=Math.round(r.y*sy)+'px';
@@ -651,9 +800,14 @@ document.addEventListener('touchmove',onMove,{passive:false});document.addEventL
 
 /* ══ KEYBOARD ══ */
 document.addEventListener('keydown',e=>{
-  if(e.key==='r'||e.key==='R'){if(activeIdx>=0&&slips[activeIdx].bank){initSlipRects(slips[activeIdx]);renderActive();}}
-  if(e.key==='ArrowRight'&&activeIdx<slips.length-1&&slips[activeIdx+1].bank)setActive(activeIdx+1);
-  if(e.key==='ArrowLeft'&&activeIdx>0&&slips[activeIdx-1].bank)setActive(activeIdx-1);
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='Escape'){shortcutsPopup.classList.remove('open');return;}
+  if(e.key==='?'){shortcutsPopup.classList.toggle('open');return;}
+  if(e.key==='r'||e.key==='R'){if(activeIdx>=0&&slips[activeIdx].bank){initSlipRects(slips[activeIdx]);renderActive();showToast('Reset ตำแหน่งแล้ว');}}
+  if(e.key==='ArrowRight'&&activeIdx<slips.length-1&&slips[activeIdx+1]?.bank)setActive(activeIdx+1);
+  if(e.key==='ArrowLeft'&&activeIdx>0&&slips[activeIdx-1]?.bank)setActive(activeIdx-1);
+  if(e.key==='d'||e.key==='D'){if(activeIdx>=0)document.getElementById('dl-single-btn').click();}
+  if(e.key==='z'||e.key==='Z'){if(slips.length>0)downloadAllZip();}
 });
 
 /* ══ SHOW ZONES ══ */
@@ -661,19 +815,14 @@ document.getElementById('show-zones').addEventListener('change',e=>{showZones=e.
 
 /* ══ RESET POSITION ══ */
 document.getElementById('reset-pos-btn').addEventListener('click',()=>{
-  if(activeIdx>=0&&slips[activeIdx].bank){initSlipRects(slips[activeIdx]);renderActive();}
+  if(activeIdx>=0&&slips[activeIdx].bank){initSlipRects(slips[activeIdx]);renderActive();showToast('Reset ตำแหน่งแล้ว');}
 });
 
 /* ══ DETECT ══ */
 function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2;if(max===min)return[0,0,l];const d=max-min,s=l>0.5?d/(2-max-min):d/(max+min);let h;switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}return[h*60,s,l];}
-
 function detectBank(ctx,W,H){
   const scores={kbank:0,scb:0,truemoney:0,krungthai:0,krungsri:0,kkp:0};
-  const regions=[
-    ctx.getImageData(0,0,W,Math.max(1,Math.floor(H*0.15))),
-    ctx.getImageData(0,0,Math.max(1,Math.floor(W*0.15)),H),
-    ctx.getImageData(Math.floor(W*0.85),0,Math.max(1,Math.floor(W*0.15)),Math.floor(H*0.15)),
-  ];
+  const regions=[ctx.getImageData(0,0,W,Math.max(1,Math.floor(H*0.15))),ctx.getImageData(0,0,Math.max(1,Math.floor(W*0.15)),H),ctx.getImageData(Math.floor(W*0.85),0,Math.max(1,Math.floor(W*0.15)),Math.floor(H*0.15))];
   for(const id of regions){const d=id.data;for(let i=0;i<d.length;i+=12){const r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];if(a<200)continue;const lum=(r+g+b)/3;if(lum>228||lum<18)continue;const[h,s,l]=rgbToHsl(r,g,b);if(s<0.18)continue;if(h>=100&&h<=160&&s>=0.35&&l>=0.15&&l<=0.70)scores.kbank+=2;else if(h>=255&&h<=315&&s>=0.28&&l>=0.20&&l<=0.60)scores.scb+=2;else if((h<=22||h>=338)&&s>=0.42&&l>=0.20&&l<=0.65)scores.truemoney+=2;else if(h>=195&&h<=248&&s>=0.32&&l>=0.20&&l<=0.65)scores.krungthai+=2;else if(h>=28&&h<=70&&s>=0.48&&l>=0.28&&l<=0.78)scores.krungsri+=2;else if(h>=228&&h<=265&&s>=0.38&&l>=0.10&&l<=0.52)scores.kkp+=2;}}
   const total=Object.values(scores).reduce((a,b)=>a+b,0)||1;
   const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
@@ -688,7 +837,9 @@ function blurRect(ctx,x,y,w,h,rad){
   x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));
   w=Math.min(ctx.canvas.width-x,Math.round(w));h=Math.min(ctx.canvas.height-y,Math.round(h));
   if(w<=0||h<=0)return;
-  const id=ctx.getImageData(x,y,w,h);blurPass(id,rad);blurPass(id,rad);blurPass(id,Math.round(rad*0.6));ctx.putImageData(id,x,y);
+  const id=ctx.getImageData(x,y,w,h);
+  blurPass(id,rad);blurPass(id,rad);blurPass(id,Math.round(rad*0.6));
+  ctx.putImageData(id,x,y);
 }
 function blurPass(id,rad){
   const{data:d,width:W,height:H}=id,r2=rad*2+1,buf=new Uint8ClampedArray(d.length);
@@ -717,10 +868,9 @@ function renderSlipToCanvas(slip){
   tc.width=slip.img.naturalWidth;tc.height=slip.img.naturalHeight;
   const tx=tc.getContext('2d');
   tx.drawImage(slip.img,0,0);
-  blurRect(tx,slip.senderRect.x,slip.senderRect.y,slip.senderRect.w,slip.senderRect.h,28);
-  blurRect(tx,slip.refRect.x,slip.refRect.y,slip.refRect.w,slip.refRect.h,28);
-  drawQROverlay(tx,slip.qrRect);
-  // Watermark
+  if(features.blurSender)blurRect(tx,slip.senderRect.x,slip.senderRect.y,slip.senderRect.w,slip.senderRect.h,blurStrength);
+  if(features.blurRef)blurRect(tx,slip.refRect.x,slip.refRect.y,slip.refRect.w,slip.refRect.h,blurStrength);
+  if(features.qrOverlay)drawQROverlay(tx,slip.qrRect);
   const W=tc.width,H=tc.height;
   const fs=Math.max(18,Math.round(W*0.028));
   const txt='SlipShield by INSIDEX';
@@ -731,8 +881,7 @@ function renderSlipToCanvas(slip){
   tx.shadowColor='rgba(0,0,0,0.5)';tx.shadowBlur=6;
   tx.fillStyle='rgba(255,255,255,0.55)';
   tx.fillText(txt,W-pad,H-pad);
-  tx.shadowBlur=0;
-  tx.restore();
+  tx.shadowBlur=0;tx.restore();
   return tc;
 }
 
@@ -744,10 +893,12 @@ document.getElementById('dl-single-btn').addEventListener('click',()=>{
   const a=document.createElement('a');
   a.download=`${slip.bank}_${slip.name.replace(/\.[^.]+$/,'')}_processed.png`;
   a.href=tc.toDataURL('image/png');a.click();
+  showToast('ดาวน์โหลดแล้ว!','success');
 });
 
 /* ══ DOWNLOAD ALL ZIP ══ */
 async function downloadAllZip(){
+  if(!slips.length)return;
   const progWrap=document.getElementById('prog-wrap');
   const progFill=document.getElementById('prog-fill');
   const progLabel=document.getElementById('prog-label');
@@ -763,11 +914,11 @@ async function downloadAllZip(){
   }
 
   const zip=new window.JSZip();
-  const done=slips.filter(s=>s.bank&&s.img);
-  for(let i=0;i<done.length;i++){
-    const slip=done[i];
-    progFill.style.width=`${Math.round((i/done.length)*100)}%`;
-    progLabel.textContent=`กำลัง render ${i+1}/${done.length}: ${slip.name}`;
+  const ready=slips.filter(s=>s.bank&&s.img);
+  for(let i=0;i<ready.length;i++){
+    const slip=ready[i];
+    progFill.style.width=`${Math.round((i/ready.length)*100)}%`;
+    progLabel.textContent=`render ${i+1}/${ready.length}: ${slip.name}`;
     await new Promise(r=>setTimeout(r,10));
     const tc=renderSlipToCanvas(slip);
     const blob=await new Promise(r=>tc.toBlob(r,'image/png'));
@@ -782,11 +933,12 @@ async function downloadAllZip(){
   a.download='slips_processed.zip';
   a.href=URL.createObjectURL(content);a.click();
   progWrap.classList.remove('show');progFill.style.width='0%';
+  showToast(`ดาวน์โหลด ZIP ${ready.length} ไฟล์ สำเร็จ!`,'success',3500);
 }
 
 document.getElementById('dl-all-btn').addEventListener('click',downloadAllZip);
 document.getElementById('dl-all-btn2').addEventListener('click',downloadAllZip);
-document.getElementById('clear-all-btn').addEventListener('click',clearAll);
+document.getElementById('clear-all-btn').addEventListener('click',()=>{if(confirm('ล้างสลิปทั้งหมด?'))clearAll();});
 </script>
 </body>
 </html>
