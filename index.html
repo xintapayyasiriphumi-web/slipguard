@@ -159,6 +159,20 @@ label.btn{cursor:pointer}
 .toast{display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--e2);border-radius:10px;padding:11px 16px;font-size:.82rem;color:var(--snow);box-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:auto;animation:toast-in .25s ease;max-width:320px}
 .toast.success{border-color:var(--jade)}
 .toast.error{border-color:var(--red)}
+.toast.warn{border-color:var(--amber)}
+
+/* DUP BADGE */
+.dup-badge{position:absolute;top:4px;right:24px;background:var(--amber);color:#000;font-size:.55rem;font-weight:700;font-family:'DM Mono',monospace;padding:1px 5px;border-radius:3px;line-height:1.5}
+
+/* EXPORT CONTROLS */
+.export-ctrl{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;color:var(--mist)}
+.export-ctrl select{background:var(--surf2);border:1px solid var(--e);color:var(--snow);border-radius:6px;padding:5px 8px;font-size:.76rem;cursor:pointer;outline:none;font-family:'IBM Plex Sans Thai',sans-serif}
+.export-ctrl select:focus{border-color:var(--e2)}
+.quality-ctrl{display:none;align-items:center;gap:5px}
+.quality-ctrl.show{display:flex}
+.q-slider{-webkit-appearance:none;appearance:none;width:70px;height:4px;background:var(--fog);border-radius:2px;outline:none;cursor:pointer}
+.q-slider::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--amber);cursor:pointer}
+.q-val{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--amber);min-width:30px}
 @keyframes toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes toast-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(10px)}}
 .toast.hiding{animation:toast-out .2s ease forwards}
@@ -241,6 +255,16 @@ label.btn{cursor:pointer}
     <button class="btn bo" id="add-more-btn" style="font-size:.75rem">➕ เพิ่มรูป</button>
     <input type="file" id="add-more-in" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
     <div style="flex:1"></div>
+    <div class="export-ctrl">
+      <select id="export-fmt">
+        <option value="png">PNG</option>
+        <option value="jpeg">JPG</option>
+      </select>
+      <div class="quality-ctrl" id="quality-ctrl">
+        Q:<input type="range" class="q-slider" id="q-slider" min="60" max="100" value="88">
+        <span class="q-val" id="q-val">88%</span>
+      </div>
+    </div>
     <button class="btn bg" id="dl-all-btn">⬇ Download ZIP ทั้งหมด</button>
     <button class="btn bo" id="clear-all-btn">✕ Clear All</button>
   </div>
@@ -408,6 +432,8 @@ let showZones=false;
 let dragState=null;
 let blurStrength=28;
 let features={blurSender:true,blurRef:true,qrOverlay:true};
+let exportFormat='png';
+let exportQuality=0.88;
 
 /* ══ ELEMENTS ══ */
 const drop=document.getElementById('drop'),fileIn=document.getElementById('file-in');
@@ -427,11 +453,22 @@ function showToast(msg,type='info',duration=2800){
   const tc=document.getElementById('toast-container');
   const t=document.createElement('div');
   t.className=`toast ${type}`;
-  const icon=type==='success'?'✅':type==='error'?'❌':'ℹ️';
+  const icon=type==='success'?'✅':type==='error'?'❌':type==='warn'?'⚠️':'ℹ️';
   t.innerHTML=`<span>${icon}</span><span>${msg}</span>`;
   tc.appendChild(t);
   setTimeout(()=>{t.classList.add('hiding');setTimeout(()=>t.remove(),220);},duration);
 }
+
+/* ══ EXPORT FORMAT ══ */
+document.getElementById('export-fmt').addEventListener('change',e=>{
+  exportFormat=e.target.value;
+  const qc=document.getElementById('quality-ctrl');
+  qc.classList.toggle('show',exportFormat==='jpeg');
+});
+document.getElementById('q-slider').addEventListener('input',e=>{
+  exportQuality=parseInt(e.target.value)/100;
+  document.getElementById('q-val').textContent=e.target.value+'%';
+});
 
 /* ══ SHORTCUTS POPUP ══ */
 const shortcutsPopup=document.getElementById('shortcuts-popup');
@@ -492,18 +529,21 @@ document.getElementById('feat-blur-sender').addEventListener('change',e=>{
   document.getElementById('tgl-sender').classList.toggle('active',e.target.checked);
   boxSender.classList.toggle('hidden-box',!e.target.checked);
   if(activeIdx>=0)renderActive();
+  refreshAllThumbs();
 });
 document.getElementById('feat-blur-ref').addEventListener('change',e=>{
   features.blurRef=e.target.checked;
   document.getElementById('tgl-ref').classList.toggle('active',e.target.checked);
   boxRef.classList.toggle('hidden-box',!e.target.checked);
   if(activeIdx>=0)renderActive();
+  refreshAllThumbs();
 });
 document.getElementById('feat-qr').addEventListener('change',e=>{
   features.qrOverlay=e.target.checked;
   document.getElementById('tgl-qr').classList.toggle('active',e.target.checked);
   boxQR.classList.toggle('hidden-box',!e.target.checked);
   if(activeIdx>=0)renderActive();
+  refreshAllThumbs();
 });
 
 /* ══ BLUR SLIDER ══ */
@@ -511,6 +551,9 @@ document.getElementById('blur-slider').addEventListener('input',e=>{
   blurStrength=parseInt(e.target.value);
   document.getElementById('blur-val').textContent=blurStrength;
   if(activeIdx>=0)renderActive();
+});
+document.getElementById('blur-slider').addEventListener('change',()=>{
+  refreshAllThumbs();
 });
 
 /* ══ DROP ══ */
@@ -523,17 +566,26 @@ fileIn.addEventListener('change',()=>{addFiles(fileIn.files);fileIn.value='';});
 document.getElementById('add-more-btn').addEventListener('click',()=>document.getElementById('add-more-in').click());
 document.getElementById('add-more-in').addEventListener('change',e=>{addFiles(e.target.files);e.target.value='';});
 
+/* ══ DUPLICATE CHECK ══ */
+function isDuplicate(f){
+  return slips.some(s=>s.file.name===f.name&&s.file.size===f.size);
+}
+
 /* ══ ADD FILES ══ */
 function addFiles(files){
   const arr=Array.from(files).filter(f=>f.type.startsWith('image/'));
   if(!arr.length)return;
+  const dupes=arr.filter(f=>isDuplicate(f));
+  const newFiles=arr.filter(f=>!isDuplicate(f));
+  if(dupes.length>0)showToast(`ข้ามสลิปซ้ำ ${dupes.length} ไฟล์: ${dupes.map(f=>f.name).join(', ').slice(0,60)}`,'warn',4500);
+  if(!newFiles.length)return;
   drop.style.display='none';
   batchToolbar.classList.add('show');
   slipGrid.classList.add('show');
   editorArea.classList.add('show');
   actionsBar.classList.add('show');
-  arr.forEach(f=>{
-    const slip={file:f,img:null,name:f.name,bank:null,autoBank:null,conf:0,senderRect:null,qrRect:null,refRect:null,done:false};
+  newFiles.forEach(f=>{
+    const slip={file:f,img:null,name:f.name,bank:null,autoBank:null,conf:0,senderRect:null,qrRect:null,refRect:null,done:false,processedCanvas:null};
     slips.push(slip);
     const idx=slips.length-1;
     loadSlipImage(slip,idx);
@@ -554,6 +606,7 @@ function loadSlipImage(slip,idx){
       slip.autoBank=bank;slip.conf=conf;slip.bank=bank;
       initSlipRects(slip);
       slip.done=true;
+      renderSlipProcessed(slip);
       updateThumb(idx);
       updateBatchCount();
       updateGrid();
@@ -580,6 +633,10 @@ function clampRect(r,W,H){
 
 /* ══ SET ACTIVE ══ */
 function setActive(idx){
+  if(activeIdx>=0&&slips[activeIdx]){
+    renderSlipProcessed(slips[activeIdx]);
+    updateThumb(activeIdx);
+  }
   activeIdx=idx;
   const slip=slips[idx];
   origC.width=slip.img.naturalWidth;origC.height=slip.img.naturalHeight;
@@ -608,6 +665,7 @@ function renderActive(){
     if(features.qrOverlay)outline(outX,slip.qrRect,'#60a5fa','QR');
   }
   slip.done=true;
+  slip.processedCanvas=null;
   updateInfoRow();
   updateDragBoxes();
   updateThumb(activeIdx);
@@ -646,8 +704,8 @@ function updateGrid(){
       slips[i].bank=e.target.value;
       initSlipRects(slips[i]);
       slips[i].done=true;
-      updateThumb(i);
       if(activeIdx===i){renderActive();updateEditorBankButtons();}
+      else{renderSlipProcessed(slips[i]);updateThumb(i);}
     });
     slipGrid.appendChild(el);
     if(slip.img){
@@ -670,8 +728,26 @@ function updateThumb(i){
   if(st){st.className='slip-status'+(slip.done?' done':'');st.textContent=slip.done?'✓':'';}
   if(slip.img){
     const tc=document.getElementById(`thumb-cv-${i}`);
-    if(tc){tc.width=slip.img.naturalWidth;tc.height=slip.img.naturalHeight;tc.getContext('2d').drawImage(slip.img,0,0);}
+    if(tc){
+      tc.width=slip.img.naturalWidth;tc.height=slip.img.naturalHeight;
+      const src=i===activeIdx?outC:(slip.processedCanvas||slip.img);
+      tc.getContext('2d').drawImage(src,0,0);
+    }
   }
+}
+
+/* ══ RENDER PROCESSED THUMBNAIL ══ */
+function renderSlipProcessed(slip){
+  if(!slip.img||!slip.bank)return;
+  slip.processedCanvas=renderSlipToCanvas(slip);
+}
+
+function refreshAllThumbs(){
+  slips.forEach((slip,i)=>{
+    if(i===activeIdx)return;
+    renderSlipProcessed(slip);
+    updateThumb(i);
+  });
 }
 function removeSlip(i){
   slips.splice(i,1);
@@ -890,10 +966,12 @@ document.getElementById('dl-single-btn').addEventListener('click',()=>{
   if(activeIdx<0)return;
   const slip=slips[activeIdx];if(!slip.bank)return;
   const tc=renderSlipToCanvas(slip);
+  const mime=exportFormat==='jpeg'?'image/jpeg':'image/png';
+  const ext=exportFormat==='jpeg'?'jpg':'png';
   const a=document.createElement('a');
-  a.download=`${slip.bank}_${slip.name.replace(/\.[^.]+$/,'')}_processed.png`;
-  a.href=tc.toDataURL('image/png');a.click();
-  showToast('ดาวน์โหลดแล้ว!','success');
+  a.download=`${slip.bank}_${slip.name.replace(/\.[^.]+$/,'')}_processed.${ext}`;
+  a.href=tc.toDataURL(mime,exportQuality);a.click();
+  showToast(`ดาวน์โหลดแล้ว! (${ext.toUpperCase()})`, 'success');
 });
 
 /* ══ DOWNLOAD ALL ZIP ══ */
@@ -921,8 +999,10 @@ async function downloadAllZip(){
     progLabel.textContent=`render ${i+1}/${ready.length}: ${slip.name}`;
     await new Promise(r=>setTimeout(r,10));
     const tc=renderSlipToCanvas(slip);
-    const blob=await new Promise(r=>tc.toBlob(r,'image/png'));
-    const fname=`${slip.bank}_${slip.name.replace(/\.[^.]+$/,'')}_processed.png`;
+    const mime=exportFormat==='jpeg'?'image/jpeg':'image/png';
+    const ext=exportFormat==='jpeg'?'jpg':'png';
+    const blob=await new Promise(r=>tc.toBlob(r,mime,exportQuality));
+    const fname=`${slip.bank}_${slip.name.replace(/\.[^.]+$/,'')}_processed.${ext}`;
     zip.file(fname,blob);
   }
   progFill.style.width='100%';
