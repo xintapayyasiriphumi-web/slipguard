@@ -15,8 +15,11 @@ print(len(rows),'labeled slips')
 X=np.array([feats(r[1],3) for r in rows]);y=[tmpl(r[0]) for r in rows]
 Q=np.clip(np.round(X*255),0,255).astype(np.uint8)
 MX,MY=0.02,0.012
+# Bangkok Bank prints a second, short 6-digit reference directly above the long one; labelers boxed only the long one
+# (short one noted at y≈0.82-0.85, x≈0.07-0.21 in 6/6 label notes). Union it in so one rect hides both.
+EXTRA={('bangkok','ref_box'):[[0.07,0.82,0.21,0.855]]}
 def fit(key):
-    bs=[d[key] for d,_ in rows if tmpl(d)==cls and d.get(key)]
+    bs=[d[key] for d,_ in rows if tmpl(d)==cls and d.get(key)]+EXTRA.get((cls,key),[])
     x0=max(0,min(b[0] for b in bs)-MX);y0=max(0,min(b[1] for b in bs)-MY);x1=min(1,max(b[2] for b in bs)+MX);y1=min(1,max(b[3] for b in bs)+MY)
     return dict(xP=round(x0,3),yP=round(y0,3),wP=round(x1-x0,3),hP=round(y1-y0,3))
 layouts={}

@@ -24,7 +24,7 @@ def report(pred_file,tag,pat='labels/labels_shard*.jsonl'):
         rows.append((l,p))
     n=len(rows); print(f'== {tag}: {n} labeled slips ==')
     ok=sum(1 for l,p in rows if l['bank']==p['bank']); print(f'bank accuracy: {ok}/{n} = {ok/n:.1%}')
-    for key in ('sender','ref'):
+    for key in ('sender','ref','qr'):
         cs=[];full=0;over=[]
         for l,p in rows:
             tb=l.get(key+'_box')

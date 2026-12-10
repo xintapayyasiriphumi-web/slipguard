@@ -10,3 +10,6 @@ pred*.json
 *.png
 *.jpg
 *.jpeg
+node_modules/
+package.json
+package-lock.json
