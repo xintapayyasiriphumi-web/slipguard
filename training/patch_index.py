@@ -5,8 +5,8 @@ sc=os.environ.get('SLIP_WORK','.').rstrip('/')+'/'
 pre=sys.argv[1]; src=sys.argv[2] if len(sys.argv)>2 else '../index.html'; dst=sys.argv[3] if len(sys.argv)>3 else src
 html=open(src,encoding='utf-8').read()
 lay=open(sc+pre+'_layouts.txt',encoding='utf-8').read(); mdl=open(sc+pre+'_model.js',encoding='utf-8').read()
-legacy="""  krungsri:{label:'Krungsri / BAY (ยังไม่ผ่านการตรวจ)',icon:'🟡',sender:{xP:.28,yP:.155,wP:.62,hP:.08},qr:{xP:.65,yP:.385,wP:.28,hP:.28},ref:{xP:.05,yP:.42,wP:.55,hP:.065}},
-  kkp:{label:'KKP Better (ยังไม่ผ่านการตรวจ)',icon:'🟪',sender:{xP:.13,yP:.415,wP:.70,hP:.095},qr:{xP:.72,yP:.745,wP:.22,hP:.22},ref:{xP:.05,yP:.55,wP:.55,hP:.065}},"""
+legacy="""  krungsri:{label:'Krungsri / BAY (ยังไม่ผ่านการตรวจ)',sender:{xP:.28,yP:.155,wP:.62,hP:.08},qr:{xP:.65,yP:.385,wP:.28,hP:.28},ref:{xP:.05,yP:.42,wP:.55,hP:.065}},
+  kkp:{label:'KKP Better (ยังไม่ผ่านการตรวจ)',sender:{xP:.13,yP:.415,wP:.70,hP:.095},qr:{xP:.72,yP:.745,wP:.22,hP:.22},ref:{xP:.05,yP:.55,wP:.55,hP:.065}},"""
 new_layouts=("/* ══ LAYOUTS ══ fitted from labeled slips (fractions of image W/H, union of labeled boxes + margin) */\nconst LAYOUTS={\n"+lay+"\n"+legacy+"\n};\n")
 s=html.index('/* ══ LAYOUTS ══'); e=html.index('/* ══ STATE',s)
 html=html[:s]+new_layouts+'\n'+html[e:]
@@ -47,10 +47,7 @@ function detectTemplate(img){
 s=min(i for i in (html.find('/* ══ DETECT ══ */'),html.find('/* ══ TEMPLATE CLASSIFIER ══')) if i>=0); e=html.index('/* ══ BLUR ══ */',s)
 assert e>s
 html=html[:s]+classifier+html[e:]
-html=html.replace("const{bank,conf}=detectBank(tmp.getContext('2d'),img.naturalWidth,img.naturalHeight);","const{bank,conf,dist}=detectTemplate(img);\n      if(dist>TPL_WARN)showToast(`⚠ ${slip.name.slice(0,24)}: รูปแบบสลิปไม่คุ้นเคย — ตรวจตำแหน่งกรอบเบลอก่อนบันทึก`,'warn',6000);")
-# editor bank buttons
-btn_old=re.search(r'(\s*<button class="eb-btn" data-bank="kbank">.*?</button>\n)(?:\s*<button class="eb-btn"[^\n]*\n)+',html,re.S)
-btns=''.join(f'      <button class="eb-btn" data-bank="{k}">{v}</button>\n' for k,v in [('kbank','🟩 KBank'),('kbank2','🟩 KBank (ท้ายสลิป)'),('scb','🟣 SCB'),('truemoney','🔴 TrueMoney'),('krungthai','🔵 Krungthai'),('bangkok','🔷 Bangkok'),('gsb','🩷 GSB'),('krungsri','🟡 Krungsri'),('kkp','🟪 KKP')])
-html=html[:btn_old.start()]+'\n'+btns+html[btn_old.end():]
+html=html.replace("const{bank,conf}=detectBank(tmp.getContext('2d'),img.naturalWidth,img.naturalHeight);","const{bank,conf,dist}=detectTemplate(img);\n      if(dist>TPL_WARN)showToast(`${slip.name.slice(0,24)}: รูปแบบสลิปไม่คุ้นเคย — ตรวจตำแหน่งกรอบเบลอก่อนบันทึก`,'warn',6000);")
+# bank selector is generated at runtime from LAYOUTS (no static buttons to patch)
 open(dst,'w',encoding='utf-8').write(html)
 print('patched ->',dst,len(html),'bytes')

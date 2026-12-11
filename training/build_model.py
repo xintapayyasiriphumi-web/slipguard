@@ -4,7 +4,6 @@ import json,sys,base64,numpy as np,collections
 from features import labels,tmpl,feats,sc
 out=sys.argv[1]; srcs=[a.split(':') for a in sys.argv[2:]]
 KEY={'kbank_std':'kbank','kbank_bottom':'kbank2','scb':'scb','truemoney':'truemoney','krungthai':'krungthai','bangkok':'bangkok','gsb':'gsb'}
-ICON={'kbank':'🟩','kbank2':'🟩','scb':'🟣','truemoney':'🔴','krungthai':'🔵','bangkok':'🔷','gsb':'🩷'}
 LABEL={'kbank':'KBank / K PLUS','kbank2':'KBank / K PLUS (เลขรายการท้ายสลิป)','scb':'SCB / SCB EASY','truemoney':'TrueMoney Wallet','krungthai':'Krungthai / KTB','bangkok':'Bangkok Bank / BualuangM','gsb':'GSB / MyMo'}
 rows=[]
 for lg,tj in srcs:
@@ -25,12 +24,12 @@ def fit(key):
 layouts={}
 for cls,k in KEY.items():
     if cls not in y: continue
-    layouts[k]=dict(label=LABEL[k],icon=ICON[k],sender=fit('sender_box'),qr=fit('qr_box'),ref=fit('ref_box'),n=y.count(cls))
+    layouts[k]=dict(label=LABEL[k],sender=fit('sender_box'),qr=fit('qr_box'),ref=fit('ref_box'),n=y.count(cls))
 exemplar_keys=[KEY[c] for c in y]
 js_layouts=[]
 for k,v in layouts.items():
     f=lambda r:'{xP:%s,yP:%s,wP:%s,hP:%s}'%(r['xP'],r['yP'],r['wP'],r['hP'])
-    js_layouts.append(f"  {k}:{{label:'{v['label']}',icon:'{v['icon']}',sender:{f(v['sender'])},qr:{f(v['qr'])},ref:{f(v['ref'])}}},")
+    js_layouts.append(f"  {k}:{{label:'{v['label']}',sender:{f(v['sender'])},qr:{f(v['qr'])},ref:{f(v['ref'])}}},")
 keys_order=sorted(set(exemplar_keys))
 model_js=("const TPL_MODEL={dim:%d,n:%d,keys:%s,labels:%s,data:'%s'};"%(Q.shape[1],len(y),json.dumps(keys_order),json.dumps([keys_order.index(k) for k in exemplar_keys]),base64.b64encode(Q.tobytes()).decode()))
 open(sc+out+'_layouts.txt','w',encoding='utf-8').write('\n'.join(js_layouts))
