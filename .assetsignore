@@ -1,0 +1,6 @@
+# Files in the repo root that must not be served publicly
+training
+wrangler.jsonc
+.assetsignore
+.gitignore
+README.md

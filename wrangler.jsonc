@@ -1,0 +1,6 @@
+{
+  // Cloudflare Worker "slipx" serving the static page. Must match the Worker name in the dashboard.
+  "name": "slipx",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./" }
+}
