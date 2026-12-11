@@ -1,0 +1,16 @@
+# Real customer slips and anything derived from them must never be committed.
+work/
+slips/
+*_slips/
+labels/
+*_labels/
+*.jsonl
+thumbs*.json
+pred*.json
+*.png
+*.jpg
+*.jpeg
+node_modules/
+package.json
+package-lock.json
+__pycache__/
