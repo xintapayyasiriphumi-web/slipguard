@@ -1196,6 +1196,40 @@ async function downloadAllZip(){
 
 document.getElementById('dl-all-btn').addEventListener('click',downloadAllZip);
 document.getElementById('clear-all-btn').addEventListener('click',()=>{if(confirm('ล้างสลิปทั้งหมด?'))clearAll();});
+
+/* ══ IMPORT FROM ACCOUNTING ══
+   ระบบบัญชี INSIDEX เปิดหน้านี้ด้วย window.open(...#from=accounting) แล้วส่งรูปสลิปที่เลือกมาทาง postMessage
+   รูปไปจากเบราว์เซอร์ถึงเบราว์เซอร์ตรงๆ ไม่ผ่านเซิร์ฟเวอร์ใคร (หน้านี้ยังไม่อัปโหลดอะไรเหมือนเดิม)
+   รับเฉพาะเมื่อ: (1) origin อยู่ใน IMPORT_ORIGINS และ (2) ข้อความมาจากหน้าต่างที่เปิดหน้านี้ (window.opener) */
+const IMPORT_ORIGINS=['https://accounting-production-4919.up.railway.app'];
+const IMPORT_TYPES=['image/jpeg','image/png','image/webp'];
+const IMPORT_MAX_FILES=50, IMPORT_MAX_BYTES=10*1024*1024;
+(function setupAccountingImport(){
+  const opener=window.opener;
+  if(!opener||!/(^|[#&])from=accounting(&|$)/.test(location.hash.slice(1)))return;
+  window.addEventListener('message',e=>{
+    if(e.source!==window.opener||!IMPORT_ORIGINS.includes(e.origin))return;
+    const d=e.data;
+    if(!d||d.type!=='slipguard:files'||!Array.isArray(d.files))return;
+    const files=[];
+    let skipped=0;
+    d.files.slice(0,IMPORT_MAX_FILES).forEach(f=>{
+      const b=f&&f.blob;
+      if(!(b instanceof Blob)||!IMPORT_TYPES.includes(b.type)||!b.size||b.size>IMPORT_MAX_BYTES){skipped++;return;}
+      const name=String(f.name||'slip').replace(/[^\w.\-]+/g,'_').slice(0,80)||'slip';
+      files.push(new File([b],name,{type:b.type}));
+    });
+    skipped+=Math.max(0,d.files.length-IMPORT_MAX_FILES);
+    // นับใบที่ซ้ำกับที่มีอยู่แล้ว (ชื่อ+ขนาดเดียวกัน) ก่อน addFiles — addFiles ข้ามใบซ้ำเองและเตือนเอง
+    const added=files.filter(f=>!isDuplicate(f)).length;
+    if(files.length)addFiles(files);
+    if(added)showToast(`รับสลิปจากระบบบัญชี ${added} ใบ ตรวจกรอบเบลอทุกใบก่อนบันทึก`,'success',5000);
+    if(skipped)showToast(`ข้ามไฟล์ที่ไม่ใช่รูปสลิป ${skipped} ไฟล์`,'warn',5000);
+    try{e.source.postMessage({type:'slipguard:received',id:d.id,received:files.length,added,skipped},e.origin);}catch(_){}
+  });
+  // บอกหน้าที่เปิดเราว่าพร้อมรับ — targetOrigin ระบุตรงตัว เบราว์เซอร์ส่งให้เฉพาะเมื่อ opener เป็น origin นั้นจริง
+  IMPORT_ORIGINS.forEach(o=>{try{opener.postMessage({type:'slipguard:ready',v:1},o);}catch(_){}});
+})();
 </script>
 </body>
 </html>
