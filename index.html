@@ -1214,24 +1214,152 @@ const IMPORT_MAX_FILES=50, IMPORT_MAX_BYTES=10*1024*1024;
     if(e.source!==window.opener||!IMPORT_ORIGINS.includes(e.origin))return;
     const d=e.data;
     if(!d||d.type!=='slipguard:files'||!Array.isArray(d.files))return;
-    const files=[];
+    const files=[], acctIds=new Map();   // File → เลขสลิปในระบบบัญชี (ใช้ส่งรูปที่เบลอแล้วกลับไปโพสต์ห้องเครดิต)
     let skipped=0;
     d.files.slice(0,IMPORT_MAX_FILES).forEach(f=>{
       const b=f&&f.blob;
       if(!(b instanceof Blob)||!IMPORT_TYPES.includes(b.type)||!b.size||b.size>IMPORT_MAX_BYTES){skipped++;return;}
       const name=String(f.name||'slip').replace(/[^\w.\-]+/g,'_').slice(0,80)||'slip';
-      files.push(new File([b],name,{type:b.type}));
+      const file=new File([b],name,{type:b.type});
+      files.push(file);
+      if(Number.isInteger(f.id)&&f.id>0)acctIds.set(file,f.id);
     });
     skipped+=Math.max(0,d.files.length-IMPORT_MAX_FILES);
     // นับใบที่ซ้ำกับที่มีอยู่แล้ว (ชื่อ+ขนาดเดียวกัน) ก่อน addFiles — addFiles ข้ามใบซ้ำเองและเตือนเอง
     const added=files.filter(f=>!isDuplicate(f)).length;
     if(files.length)addFiles(files);
+    // ผูกเลขสลิปกับสลิปใน SlipGuard — ใบซ้ำที่ addFiles ข้ามไป ผูกกับใบเดิมที่ชื่อ+ขนาดตรงกัน
+    acctIds.forEach((id,file)=>{
+      const s=slips.find(x=>x.file===file)||slips.find(x=>!x.acctId&&x.file.name===file.name&&x.file.size===file.size);
+      if(s){s.acctId=id;s.acctOrigin=e.origin;}
+    });
     if(added)showToast(`รับสลิปจากระบบบัญชี ${added} ใบ ตรวจกรอบเบลอทุกใบก่อนบันทึก`,'success',5000);
     if(skipped)showToast(`ข้ามไฟล์ที่ไม่ใช่รูปสลิป ${skipped} ไฟล์`,'warn',5000);
     try{e.source.postMessage({type:'slipguard:received',id:d.id,received:files.length,added,skipped},e.origin);}catch(_){}
   });
   // บอกหน้าที่เปิดเราว่าพร้อมรับ — targetOrigin ระบุตรงตัว เบราว์เซอร์ส่งให้เฉพาะเมื่อ opener เป็น origin นั้นจริง
   IMPORT_ORIGINS.forEach(o=>{try{opener.postMessage({type:'slipguard:ready',v:1},o);}catch(_){}});
+})();
+
+/* ══ POST TO CREDIT ROOM (via accounting) ══
+   สลิปที่มาจากระบบบัญชี (มี acctId) → เรนเดอร์ภาพที่เบลอแล้วเป็น JPEG → ส่งกลับไปแท็บบัญชีทาง postMessage
+   แท็บบัญชีเซฟลงคอมก่อน แล้วค่อยโพสต์ลงห้องเครดิต (webhook อยู่บนเซิร์ฟเวอร์บัญชี หน้านี้ไม่รู้และไม่อัปโหลดเอง)
+   ใช้ได้เฉพาะตอนเปิดจากระบบบัญชี (มี opener + #from=accounting) — เปิดตรงๆ / cron เบลอ offline จะไม่มีปุ่มนี้ */
+const CREDIT_MIN_BLUR=28, CREDIT_MAX_BYTES=8*1024*1024;
+(function setupCreditPost(){
+  const opener=window.opener;
+  if(!opener||!/(^|[#&])from=accounting(&|$)/.test(location.hash.slice(1)))return;
+  const dl=document.getElementById('dl-all-btn');
+  dl.className='btn btn-secondary btn-block';
+  const btn=document.createElement('button');
+  btn.type='button';btn.id='credit-btn';btn.className='btn btn-primary btn-block';btn.disabled=true;
+  btn.style.marginTop='8px';
+  const note=document.createElement('div');
+  note.className='prog-label';note.id='credit-note';
+  dl.after(btn,note);
+  let job=null;   // {id, ids, state:'send'|'wait'|'busy', timer}
+  const eligible=()=>slips.filter(s=>s.acctId&&s.done&&s.bank&&s.img&&!s.creditPosted);
+  function setNote(t){note.textContent=t||'';}
+  function refresh(){
+    const n=eligible().length;
+    const busy=!!(job&&job.state!=='wait');
+    btn.disabled=busy||!n;
+    btn.innerHTML=`${svgIcon('upload')}${busy?'กำลังส่ง…':`ส่งลงห้องเครดิต${n?` (${n} ใบ)`:''}`}`;
+    if(!job&&!note.dataset.keep)setNote(n?'แท็บบัญชีจะเซฟลงคอมก่อน แล้วโพสต์ · ลูกค้าในห้องเห็นทุกใบ':'');
+    // ป้าย "โพสต์แล้ว" บนรูปย่อ (updateThumbMeta เขียนทับ → ใส่ซ้ำทุกรอบ)
+    slips.forEach((s,i)=>{
+      if(!s.creditPosted)return;
+      const st=document.getElementById(`st-${i}`);
+      if(st&&st.textContent!=='โพสต์แล้ว')st.innerHTML=`${svgIcon('check')}โพสต์แล้ว`;
+    });
+    if(job&&job.state==='wait'&&(!window.opener||window.opener.closed)){
+      clearTimeout(job.timer);job=null;note.dataset.keep='';
+      showToast('แท็บระบบบัญชีถูกปิด — สลิปยังไม่ได้โพสต์','error',7000);
+    }
+  }
+  setInterval(refresh,700);
+  function finish(){if(job)clearTimeout(job.timer);job=null;refresh();}
+  window.addEventListener('message',e=>{
+    if(e.source!==window.opener||!IMPORT_ORIGINS.includes(e.origin))return;
+    const d=e.data;
+    if(!d||!job||d.id!==job.id)return;
+    if(d.type==='slipguard:credit-status'){
+      clearTimeout(job.timer);   // แท็บบัญชีตอบแล้ว — ไม่จับเวลาอีก (รอแอดมินกด/รอโพสต์)
+      if(d.phase==='need_click'){
+        job.state='wait';note.dataset.keep='1';
+        setNote('รอกดที่แท็บบัญชี: ปุ่ม "เซฟและโพสต์" (ต้องอนุญาตโฟลเดอร์ในคอมก่อน)');
+        showToast('ไปที่แท็บระบบบัญชี แล้วกด "เซฟและโพสต์" — ต้องอนุญาตโฟลเดอร์ที่เซฟสลิปก่อน','warn',9000);
+      }else{
+        job.state='busy';note.dataset.keep='1';
+        setNote(d.phase==='saving'?'แท็บบัญชีกำลังเซฟลงคอม…':`กำลังโพสต์ห้องเครดิต… ${Number(d.done)||0}/${Number(d.total)||0}`);
+      }
+      refresh();
+    }else if(d.type==='slipguard:credit-result'){
+      const posted=new Set((d.posted||[]).concat(d.skipped||[]));
+      slips.forEach(s=>{if(s.acctId&&posted.has(s.acctId))s.creditPosted=true;});
+      const pn=(d.posted||[]).length,sn=(d.skipped||[]).length,rn=(d.refused||[]).length;
+      note.dataset.keep='';
+      if(d.error){
+        showToast(d.unsure?`ไม่แน่ใจว่าขึ้นห้องเครดิตแล้วหรือยัง — เช็กห้องก่อนกดส่งใหม่${pn?` (ก่อนหน้านั้นโพสต์แล้ว ${pn} ใบ)`:''}`
+          :`ยังไม่ได้โพสต์${pn?`ครบ (โพสต์แล้ว ${pn} ใบ)`:''}: ${d.error}`,'error',10000);
+      }else{
+        const extra=[];
+        if(sn)extra.push(`ข้าม ${sn} ใบที่โพสต์ไปแล้ว`);
+        if(rn)extra.push(`ไม่โพสต์ ${rn} ใบที่ไม่ใช่สลิปยืนยันแล้ว`);
+        showToast(`โพสต์ลงห้องเครดิตแล้ว ${pn} ใบ${extra.length?' · '+extra.join(' · '):''}`,pn?'success':'warn',6000);
+      }
+      finish();
+    }
+  });
+  btn.addEventListener('click',async()=>{
+    if(job&&job.state!=='wait')return;
+    const list=eligible();
+    if(!list.length)return;
+    if(!window.opener||window.opener.closed){
+      showToast('แท็บระบบบัญชีถูกปิดไปแล้ว — ส่งสลิปจากระบบบัญชีมาใหม่ หรือดาวน์โหลด ZIP แล้วโพสต์เอง','error',8000);return;
+    }
+    if(!features.blurSender||!features.blurRef||!features.qrOverlay){
+      showToast('เปิด "ชื่อผู้โอน" "เลขที่รายการ" และ "QR Code" ให้ครบก่อนโพสต์ห้องเครดิต','error',7000);return;
+    }
+    if(blurStrength<CREDIT_MIN_BLUR){
+      showToast(`ความแรงของการเบลอต้องไม่ต่ำกว่า ${CREDIT_MIN_BLUR} ก่อนโพสต์ห้องเครดิต`,'error',7000);return;
+    }
+    const low=list.filter(s=>s.conf<50);
+    const other=slips.filter(s=>s.done&&!s.acctId).length;
+    const msg=`โพสต์ ${list.length} ใบลงห้องเครดิต — ลูกค้าทุกคนในห้องเห็นรูปเหล่านี้\n\nตรวจแล้วใช่ไหมว่าชื่อผู้โอนและเลขที่รายการเบลอมิดทุกใบ?`
+      +(low.length?`\n\nระวัง: ${low.length} ใบที่ระบบไม่แน่ใจแบบสลิป (ตรวจกรอบ):\n${low.map(s=>'• '+s.name).join('\n')}`:'')
+      +(other?`\n\n(ไม่รวม ${other} ใบที่ไม่ได้มาจากระบบบัญชี — ใบพวกนั้นดาวน์โหลดแล้วโพสต์เอง)`:'');
+    if(!confirm(msg))return;
+    if(job)clearTimeout(job.timer);
+    job={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),state:'send',timer:0};
+    const me=job;
+    note.dataset.keep='1';refresh();
+    const files=[];
+    try{
+      for(let i=0;i<list.length;i++){
+        setNote(`เตรียมรูป ${i+1}/${list.length}…`);
+        await new Promise(r=>setTimeout(r,10));
+        const s=list[i];
+        const blob=await new Promise(r=>renderSlipToCanvas(s).toBlob(r,'image/jpeg',exportQuality));
+        if(!blob||blob.size>CREDIT_MAX_BYTES)throw new Error(`${s.name}: ทำรูปไม่สำเร็จหรือใหญ่เกิน 8 MB`);
+        files.push({acctId:s.acctId,name:s.name,blob});
+      }
+    }catch(err){
+      if(job===me){note.dataset.keep='';finish();}
+      showToast(String((err&&err.message)||err),'error',8000);return;
+    }
+    if(job!==me)return;
+    const origin=IMPORT_ORIGINS.includes(list[0].acctOrigin)?list[0].acctOrigin:IMPORT_ORIGINS[0];
+    me.timer=setTimeout(()=>{
+      if(job!==me)return;
+      note.dataset.keep='';finish();
+      showToast('แท็บระบบบัญชีไม่ตอบ — รีเฟรชแท็บบัญชี แล้วส่งสลิปมา SlipGuard ใหม่','error',9000);
+    },15000);
+    setNote('ส่งรูปไปแท็บบัญชี…');
+    try{window.opener.postMessage({type:'slipguard:credit',id:me.id,files},origin);}
+    catch(_){ /* แท็บถูกปิด/เปลี่ยนหน้า — รอหมดเวลาแล้วแจ้งเตือน */ }
+  });
+  refresh();
 })();
 </script>
 </body>
